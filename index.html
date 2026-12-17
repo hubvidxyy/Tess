@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>VidXyHub</title>
+  <meta name="description" content="Watch video on VidXyHub.">
+
+  <!-- Open Graph / Preview Link -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VidXyHub">
+  <meta property="og:title" content="VidXyHub">
+  <meta property="og:description" content="Watch this video on VidXyHub.">
+  <meta property="og:url" content="https://vidxyhub.github.io/v3/">
+  <!-- Hapus atau sesuaikan og:image jika file preview.png belum tersedia -->
+  <meta property="og:image" content="https://vidxyhub.github.io/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Sesuaikan path bila folder images berada di dalam /v3/ -->
+  <link href="../images/favicon.png" rel="icon" type="image/png">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: #0f172a;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      text-decoration: none;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .ad-note {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 28px;
+      gap: 12px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 760px;
+      max-width: 100%;
+      min-height: 240px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    video {
+      width: 100%;
+      max-height: 78vh;
+      display: block;
+      background: #000;
+    }
+
+    .unmute-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .unmute-btn:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .spinner-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error-box {
+      padding: 28px 24px;
+      text-align: center;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 90%;
+    }
+
+    .error-box h2 {
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .error-box p {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .retry-btn {
+      margin-top: 4px;
+      background: #fff;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .caption-note {
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+      max-width: 760px;
+    }
+
+    footer {
+      width: 100%;
+      padding: 20px 16px 28px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: #334155;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .footer-links button:hover {
+      color: #0f172a;
+    }
+
+    .copyright {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* Info Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: #fff;
+      color: #1e293b;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-body p {
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      color: #334155;
+    }
+
+    .modal-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a class="brand" href="../">VidXyHub</a>
+    <span class="ad-note">Ad-supported player</span>
+  </header>
+
+  <main class="container">
+    <div class="video-wrapper" id="videoWrapper">
+
+      <video
+        id="video"
+        controls
+        controlsList="nodownload noplaybackrate"
+        disablePictureInPicture
+        autoplay
+        muted
+        playsinline
+        preload="auto">
+      </video>
+
+      <div class="spinner-overlay hidden" id="spinnerOverlay">
+        <div class="spinner"></div>
+      </div>
+
+      <button type="button" class="unmute-btn hidden" id="unmuteBtn">
+        Tap to unmute
+      </button>
+
+      <div class="error-box hidden" id="errorBox">
+        <h2 id="errorTitle">Video not found</h2>
+        <p id="errorMessage">Please check the link and try again.</p>
+        <button type="button" class="retry-btn hidden" id="retryBtn">Retry</button>
+      </div>
+
+    </div>
+
+    <p class="caption-note">
+      This page uses third-party analytics and advertising to keep playback free.
+    </p>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <button type="button" data-modal="privacy">Privacy Policy</button>
+      <button type="button" data-modal="terms">Terms of Use</button>
+      <button type="button" data-modal="dmca">DMCA &amp; Contact</button>
+    </div>
+    <p class="copyright">&copy; 2026 VidXyHub</p>
+  </footer>
+
+  <!-- Legal / Info Modal -->
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Information</h2>
+        <button type="button" class="modal-close" id="modalClose">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- VIDEO PLAYER & MODAL SCRIPT -->
+  <script>
+    (function () {
+      const video = document.getElementById("video");
+      const spinnerOverlay = document.getElementById("spinnerOverlay");
+      const unmuteBtn = document.getElementById("unmuteBtn");
+      const errorBox = document.getElementById("errorBox");
+      const errorTitle = document.getElementById("errorTitle");
+      const errorMessage = document.getElementById("errorMessage");
+      const retryBtn = document.getElementById("retryBtn");
+
+      // Validasi parameter ?id=
+      const params = new URLSearchParams(window.location.search);
+      const rawId = params.get("id");
+      const videoId = rawId ? rawId.trim() : "";
+      const isValidId = /^[a-zA-Z0-9_-]{1,100}$/.test(videoId);
+
+      function showError(title, message, canRetry) {
+        video.classList.add("hidden");
+        spinnerOverlay.classList.add("hidden");
+        unmuteBtn.classList.add("hidden");
+        errorTitle.textContent = title;
+        errorMessage.textContent = message;
+        retryBtn.classList.toggle("hidden", !canRetry);
+        errorBox.classList.remove("hidden");
+      }
+
+      if (!isValidId) {
+        showError(
+          "Video not found",
+          "The video link is missing or invalid.",
+          false
+        );
+      } else {
+        document.title = videoId + " - VidXyHub";
+
+        const base = "https://cdn.slicedrv.com/" + encodeURIComponent(videoId);
+        const formats = [".mp4", ".mov"];
+        let currentFormatIndex = 0;
+        let unmuteDismissed = false;
+
+        function showUnmuteIfNeeded() {
+          if (!unmuteDismissed && video.muted && !video.classList.contains("hidden")) {
+            unmuteBtn.classList.remove("hidden");
+          }
+        }
+
+        function hideUnmute() {
+          unmuteDismissed = true;
+          unmuteBtn.classList.add("hidden");
+        }
+
+        function loadCurrentFormat() {
+          errorBox.classList.add("hidden");
+          video.classList.remove("hidden");
+          spinnerOverlay.classList.remove("hidden");
+          video.src = base + formats[currentFormatIndex];
+          video.load();
+        }
+
+        video.addEventListener("loadeddata", function () {
+          spinnerOverlay.classList.add("hidden");
+          showUnmuteIfNeeded();
+          video.play().catch(function () {
+            // Autoplay diblokir browser; kontrol native tetap tersedia
+          });
+        });
+
+        video.addEventListener("canplay", function () {
+          spinnerOverlay.classList.add("hidden");
+          showUnmuteIfNeeded();
+        });
+
+        video.addEventListener("playing", function () {
+          spinnerOverlay.classList.add("hidden");
+        });
+
+        video.addEventListener("waiting", function () {
+          if (!video.classList.contains("hidden")) {
+            spinnerOverlay.classList.remove("hidden");
+          }
+        });
+
+        video.addEventListener("volumechange", function () {
+          if (!video.muted && video.volume > 0) {
+            hideUnmute();
+          }
+        });
+
+        video.addEventListener("error", function () {
+          if (!video.getAttribute("src")) return;
+
+          if (currentFormatIndex < formats.length - 1) {
+            currentFormatIndex += 1;
+            loadCurrentFormat();
+          } else {
+            showError(
+              "Unable to load video",
+              "The video file could not be loaded. Check your connection or try again later.",
+              true
+            );
+          }
+        });
+
+        unmuteBtn.addEventListener("click", function () {
+          video.muted = false;
+          if (video.volume === 0) {
+            video.volume = 1;
+          }
+          if (video.paused) {
+            video.play().catch(function () {});
+          }
+          hideUnmute();
+        });
+
+        retryBtn.addEventListener("click", function () {
+          currentFormatIndex = 0;
+          loadCurrentFormat();
+        });
+
+        loadCurrentFormat();
+      }
+
+      // Modal informasi (aman tanpa innerHTML dari input pengguna)
+      const modalContent = {
+        privacy: {
+          title: "Privacy Policy",
+          paragraphs: [
+            "VidXyHub does not require account registration or directly collect your name or payment details.",
+            "This page embeds video files from third-party hosting and uses third-party analytics (Histats) and advertising scripts that may use cookies, local storage, or standard technical data such as IP address, browser type, and device information.",
+            "You can manage or block cookies and scripts through your browser settings. Please review the privacy policies of third-party services for details on their data practices."
+          ]
+        },
+        terms: {
+          title: "Terms of Use",
+          paragraphs: [
+            "By using this page, you agree to access content only for lawful, personal viewing and not to disrupt or abuse the service.",
+            "Video availability depends on external hosting providers. Third-party advertisements displayed or opened via this page are operated independently by external ad networks."
+          ]
+        },
+        dmca: {
+          title: "DMCA & Contact",
+          paragraphs: [
+            "If you believe a video accessible through this link infringes your copyright or violates applicable laws, please send a notice containing the exact page URL and proof of ownership.",
+            "Contact: your-email@example.com"
+          ]
+        }
+      };
+
+      const infoModal = document.getElementById("infoModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      const modalClose = document.getElementById("modalClose");
+
+      function openModal(key) {
+        const entry = modalContent[key];
+        if (!entry) return;
+
+        modalTitle.textContent = entry.title;
+        modalBody.innerHTML = "";
+        entry.paragraphs.forEach(function (text) {
+          const p = document.createElement("p");
+          p.textContent = text;
+          modalBody.appendChild(p);
+        });
+        infoModal.classList.remove("hidden");
+        modalClose.focus();
+      }
+
+      function closeModal() {
+        infoModal.classList.add("hidden");
+      }
+
+      document.querySelectorAll("[data-modal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openModal(btn.getAttribute("data-modal"));
+        });
+      });
+
+      modalClose.addEventListener("click", closeModal);
+
+      infoModal.addEventListener("click", function (e) {
+        if (e.target === infoModal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !infoModal.classList.contains("hidden")) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+
+  <!-- ADSTERRA POPUNDER: dimuat seragam setelah halaman siap agar video tidak tertahan -->
+  <!-- Catatan: jika jaringan iklan meminta tag langsung di <head> untuk verifikasi, kembalikan ke <head> dengan defer -->
+  <script>
+    window.addEventListener("load", function () {
+      var adScript = document.createElement("script");
+      adScript.src = "https://stuffmadame.com/c5/e6/1a/c5e61ace0b594ad577dc6bf7ed2717be.js";
+      adScript.async = true;
+      document.body.appendChild(adScript);
+    });
+  </script>
+
+  <!-- HISTATS TRACKER 1 & 2 (pertimbangkan gunakan 1 ID saja agar lebih ringan dan akurat) -->
+  <script type="text/javascript">
+    var _Hasync = window._Hasync || [];
+
+    _Hasync.push(['Histats.start', '1,5067968,4,0,0,0,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+
+    _Hasync.push(['Histats.start', '1,4977649,4,0,0,0,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+
+    (function () {
+      var hs = document.createElement('script');
+      hs.type = 'text/javascript';
+      hs.async = true;
+      hs.src = 'https://s10.histats.com/js15_as.js';
+      (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();
+  </script>
+
+  <noscript>
+    <img src="https://sstatic1.histats.com/0.gif?5067968&101" alt="Histats Tracker 1" style="border:0;">
+    <img src="https://sstatic1.histats.com/0.gif?4977649&101" alt="Histats Tracker 2" style="border:0;">
+  </noscript>
+
+</body>
+</html>
